@@ -116,6 +116,135 @@ const sampleWorkouts: WorkoutItem[] = [
     ]
   },
   {
+    id: 'w2_1',
+    title: 'Tabata Cardio Explosion',
+    duration: '20 min',
+    durationCategory: '15-30 min',
+    difficulty: 'Advanced',
+    category: 'HIIT',
+    calories: 320,
+    equipment: 'None (Bodyweight)',
+    image: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Explosive Burpees',
+        repsSets: '4 sets x 20 sec work / 10 sec rest',
+        focus: 'Anaerobic Peak',
+        description: 'Drop chest to floor and jump up explosively, driving through full-body extension.'
+      },
+      {
+        name: 'High Knees Sprint',
+        repsSets: '4 sets x 20 sec work / 10 sec rest',
+        focus: 'Cardio Sprint Speed',
+        description: 'Run on spot pulling knees up past hips at maximal sprint speed.'
+      },
+      {
+        name: 'Fast-Paced Mountain Climbers',
+        repsSets: '4 sets x 20 sec work / 10 sec rest',
+        focus: 'Plank Cardio & Shoulder Endurance',
+        description: 'Drive knees rapidly to chest while maintaining strong push-up frame.'
+      },
+      {
+        name: 'Tuck Jumps',
+        repsSets: '4 sets x 20 sec work / 10 sec rest',
+        focus: 'Vertical Plyometric Power',
+        description: 'Leap as high as possible, pulling knees up to chest mid-air.'
+      },
+      {
+        name: 'Speed Plank Jacks',
+        repsSets: '4 sets x 20 sec work / 10 sec rest',
+        focus: 'Core Stability & Cardio',
+        description: 'Hop feet in and out in push-up stance, bracing core from dropping.'
+      }
+    ]
+  },
+  {
+    id: 'w2_2',
+    title: 'Dumbbell HIIT Thruster',
+    duration: '30 min',
+    durationCategory: '15-30 min',
+    difficulty: 'Intermediate',
+    category: 'HIIT',
+    calories: 420,
+    equipment: 'Dumbbells',
+    image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Dumbbell Thrusters',
+        repsSets: '4 sets x 40 sec work / 20 sec rest',
+        focus: 'Compound Push Power',
+        description: 'Perform a deep front squat and drive weights directly overhead on rise.'
+      },
+      {
+        name: 'Dumbbell Renegade Rows',
+        repsSets: '4 sets x 40 sec work / 20 sec rest',
+        focus: 'Back & Core Anti-Rotation',
+        description: 'Perform row from pushup stance, alternate arms without twisting hips.'
+      },
+      {
+        name: 'Dumbbell Goblet Squat Jumps',
+        repsSets: '4 sets x 40 sec work / 20 sec rest',
+        focus: 'Lower Power & Force Rate',
+        description: 'Hold dumbbell at chest and squat, launching upward into a jump at top.'
+      },
+      {
+        name: 'Dumbbell Push Press',
+        repsSets: '4 sets x 40 sec work / 20 sec rest',
+        focus: 'Shoulder Power & Leg Drive',
+        description: 'Dip legs slightly and drive dumbbells overhead, utilizing leg kinetic drive.'
+      },
+      {
+        name: 'Unilateral Suitcase Carries',
+        repsSets: '3 sets x 30 sec per arm',
+        focus: 'Lateral Core & Grip',
+        description: 'Walk carrying single dumbbell on one side, resisting lateral bending.'
+      }
+    ]
+  },
+  {
+    id: 'w2_3',
+    title: 'Core HIIT & Abs Blaster',
+    duration: '15 min',
+    durationCategory: '< 15 min',
+    difficulty: 'Beginner',
+    category: 'HIIT',
+    calories: 180,
+    equipment: 'None (Bodyweight)',
+    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Rapid Bicycle Crunches',
+        repsSets: '3 sets x 30 sec work / 15 sec rest',
+        focus: 'Oblique Dynamic Speed',
+        description: 'Twist torso rapidly to connect elbow with opposite knee, keeping feet elevated.'
+      },
+      {
+        name: 'Plank Climbers (In-and-Out)',
+        repsSets: '3 sets x 30 sec work / 15 sec rest',
+        focus: 'Abdominal Bracing Cardio',
+        description: 'From forearm plank, hop feet forward and back, pulling core tight.'
+      },
+      {
+        name: 'V-Up Tuck-Ins',
+        repsSets: '3 sets x 30 sec work / 15 sec rest',
+        focus: 'Lower & Upper Abs Compression',
+        description: 'Lying flat, bring chest and knees together into a tight ball, extending on drop.'
+      },
+      {
+        name: 'Seated Russian Twists',
+        repsSets: '3 sets x 30 sec work / 15 sec rest',
+        focus: 'Lateral Rotational Torque',
+        description: 'Rotate hands side-to-side quickly from a V-sit hold position.'
+      },
+      {
+        name: 'Plank Flutter Kicks',
+        repsSets: '3 sets x 30 sec work / 15 sec rest',
+        focus: 'Lower Abdominal Compression',
+        description: 'From forearm plank, kick feet up and down repeatedly close to floor.'
+      }
+    ]
+  },
+  {
     id: 'w3',
     title: 'Morning Mobility Routine',
     duration: '15 min',
