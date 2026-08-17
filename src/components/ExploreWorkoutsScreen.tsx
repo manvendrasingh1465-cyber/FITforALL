@@ -465,6 +465,436 @@ const sampleWorkouts: WorkoutItem[] = [
         description: 'Perform squats with a 3-second descent to maximize quad fiber recruitment.'
       }
     ]
+  },
+  {
+    id: 'w8',
+    title: 'Upper Body Hypertrophy Push',
+    duration: '35 min',
+    durationCategory: '30-45 min',
+    difficulty: 'Intermediate',
+    category: 'Strength',
+    calories: 380,
+    equipment: 'Dumbbells',
+    image: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Incline Dumbbell Press',
+        repsSets: '4 sets x 10 reps',
+        focus: 'Upper Chest Fiber Recruitment',
+        description: 'Set bench to 30-degree incline and press dumbbells vertically, focusing on upper chest contraction.'
+      },
+      {
+        name: 'Seated Dumbbell Shoulder Press',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Anterior Deltoids & Frame',
+        description: 'Sit fully upright and press dumbbells from ear-level straight overhead, control descent.'
+      },
+      {
+        name: 'Dumbbell Lateral Raises',
+        repsSets: '3 sets x 15 reps',
+        focus: 'Medial Deltoid Cap',
+        description: 'Raise arms out to sides with slight forward angle to sculpt shoulder width.'
+      },
+      {
+        name: 'Dumbbell Overhead Tricep Extension',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Triceps Long Head Builder',
+        description: 'Hold single heavy dumbbell with both hands overhead and lower deep behind neck.'
+      },
+      {
+        name: 'Strict Bodyweight Push-ups',
+        repsSets: '3 sets x maximum reps',
+        focus: 'Chest & Tricep Burnout',
+        description: 'Perform slow, quality push-ups to failure at end of training to empty glycogen stores.'
+      }
+    ]
+  },
+  {
+    id: 'w9',
+    title: 'Posterior Chain & Pull Focus',
+    duration: '40 min',
+    durationCategory: '30-45 min',
+    difficulty: 'Intermediate',
+    category: 'Strength',
+    calories: 410,
+    equipment: 'Dumbbells',
+    image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Dumbbell Romanian Deadlifts',
+        repsSets: '4 sets x 10 reps',
+        focus: 'Hamstring & Glute Load',
+        description: 'Hinge back at the hips with soft knees, keeping dumbbells close to shins to load posterior chain.'
+      },
+      {
+        name: 'Incline Bench Chest-Supported Rows',
+        repsSets: '4 sets x 10 reps',
+        focus: 'Mid-Back Rhomboids & Lats',
+        description: 'Lie face-down on incline bench and pull dumbbells up, squeezing shoulder blades together.'
+      },
+      {
+        name: 'Standing Dumbbell Bicep Curls',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Biceps Brachii Mass',
+        description: 'Perform supinated dumbbell curls, turning wrist upward as you lift for maximum peak.'
+      },
+      {
+        name: 'Incline Bench Rear Deltoid Flyes',
+        repsSets: '3 sets x 15 reps',
+        focus: 'Posterior Shoulder Profile',
+        description: 'Perform reverse flyes chest-supported on incline bench to isolate posterior deltoids.'
+      },
+      {
+        name: 'Single-Leg Glute Bridges',
+        repsSets: '3 sets x 12 reps per leg',
+        focus: 'Unilateral Posterior Control',
+        description: 'Lying flat on floor, drive hip up using one leg while maintaining level pelvis.'
+      }
+    ]
+  },
+  {
+    id: 'w10',
+    title: 'Hip & Lower Back Opening',
+    duration: '20 min',
+    durationCategory: '15-30 min',
+    difficulty: 'Beginner',
+    category: 'Mobility',
+    calories: 100,
+    equipment: 'None (Bodyweight)',
+    image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: '90/90 Hip Swivels',
+        repsSets: '3 sets x 10 reps each side',
+        focus: 'Hip Internal & External Rotation',
+        description: 'Sit with knees at 90-degree angles on floor and rotate hips from left to right.'
+      },
+      {
+        name: 'World\'s Greatest Stretch',
+        repsSets: '3 sets x 5 reps each side',
+        focus: 'Thoracic & Hip Flexor Mobility',
+        description: 'Perform a deep runner\'s lunge, rotate upper arm to sky, and stretch hamstring on return.'
+      },
+      {
+        name: 'Lying Figure-4 Glute Stretch',
+        repsSets: '2 sets x 45 seconds each side',
+        focus: 'Deep Piriformis & Glute Opening',
+        description: 'Cross ankle over opposite knee and pull thigh towards chest, breathing deeply.'
+      },
+      {
+        name: 'Happy Baby Pose',
+        repsSets: '1 set x 60 seconds',
+        focus: 'Groin & Low Back Decompression',
+        description: 'Hold outer edges of feet while lying on back and pull knees down towards armpits.'
+      },
+      {
+        name: 'Deep Squat Hold with Arm Reach',
+        repsSets: '3 sets x 30 seconds',
+        focus: 'Deep Pelvic Opening & Upper Spine',
+        description: 'Sit in deep squat, use elbows to push knees out, and reach alternating arms to sky.'
+      }
+    ]
+  },
+  {
+    id: 'w11',
+    title: 'Shoulder & Thoracic Flow',
+    duration: '15 min',
+    durationCategory: '< 15 min',
+    difficulty: 'All Levels',
+    category: 'Mobility',
+    calories: 90,
+    equipment: 'Resistance Bands',
+    image: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Banded Pull-Aparts',
+        repsSets: '3 sets x 15 reps',
+        focus: 'Posterior Upper Back Activation',
+        description: 'Hold band straight in front and pull arms out to sides, pinching shoulder blades.'
+      },
+      {
+        name: 'Banded Shoulder Dislocates',
+        repsSets: '3 sets x 10 reps',
+        focus: 'Rotator Cuff & Shoulder Opening',
+        description: 'Hold band wide and rotate arms overhead to back body, keeping elbows fully straight.'
+      },
+      {
+        name: 'Lying Thread the Needle',
+        repsSets: '2 sets x 10 reps each side',
+        focus: 'Thoracic Rotational Range',
+        description: 'From hands and knees, slide arm under torso to stretch upper back and shoulder.'
+      },
+      {
+        name: 'Passive Wall Chest Stretch',
+        repsSets: '2 sets x 30 seconds each side',
+        focus: 'Pectoral Opening & Posture',
+        description: 'Place forearm against wall corner and gently step forward to open anterior chest.'
+      },
+      {
+        name: 'Slow Cat-Cow Posture Alignment',
+        repsSets: '2 sets x 12 reps',
+        focus: 'Segmented Spinal Articulation',
+        description: 'Alternate between arching and rounding back, moving vertebra by vertebra.'
+      }
+    ]
+  },
+  {
+    id: 'w12',
+    title: 'Anti-Extension Core Challenge',
+    duration: '20 min',
+    durationCategory: '15-30 min',
+    difficulty: 'Advanced',
+    category: 'Core',
+    calories: 180,
+    equipment: 'None (Bodyweight)',
+    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Hollow Body Hold',
+        repsSets: '4 sets x 30 seconds',
+        focus: 'Deep Abdominal Compression',
+        description: 'Press lower back into floor, lift legs and upper back, holding banana-shaped curve.'
+      },
+      {
+        name: 'Deadbugs with Band Tension',
+        repsSets: '3 sets x 12 reps each side',
+        focus: 'Lower Ab-Rib cage Lock',
+        description: 'Hold looped resistance band between hands and alternate lower leg extensions without arching back.'
+      },
+      {
+        name: 'Plank Shoulder Taps',
+        repsSets: '3 sets x 20 reps',
+        focus: 'Anti-Rotation Stability',
+        description: 'Hold high plank and tap opposite shoulder without shifting hip alignment.'
+      },
+      {
+        name: 'Full V-Ups',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Dynamic Upper-Lower Ab Fold',
+        description: 'Simultaneously lift torso and legs to touch toes in a V-shape, control descent.'
+      },
+      {
+        name: 'Lying Leg Raises with Hip Lift',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Lower Rectus Abdominis',
+        description: 'Raise straight legs to 90 degrees and push hips slightly upward at top of range.'
+      }
+    ]
+  },
+  {
+    id: 'w13',
+    title: 'Oblique & Rotational Strength',
+    duration: '15 min',
+    durationCategory: '< 15 min',
+    difficulty: 'Intermediate',
+    category: 'Core',
+    calories: 140,
+    equipment: 'Dumbbells',
+    image: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Weighted Russian Twists',
+        repsSets: '3 sets x 20 reps',
+        focus: 'Transverse Abdominis Twist',
+        description: 'Hold dumbbell at chest, elevate feet, and twist upper body side-to-side.'
+      },
+      {
+        name: 'Dumbbell Diagonal Woodchoppers',
+        repsSets: '3 sets x 10 reps each side',
+        focus: 'Diagonal Rotational Torque',
+        description: 'Pivot feet and lift dumbbell diagonally from knee up across opposite shoulder.'
+      },
+      {
+        name: 'Dumbbell Lateral Side Bends',
+        repsSets: '3 sets x 12 reps each side',
+        focus: 'Quadratus Lumborum & Obliques',
+        description: 'Hold single dumbbell and slide it down thigh, pulling back up using opposite side core.'
+      },
+      {
+        name: 'Plank Hip Dips',
+        repsSets: '3 sets x 20 reps',
+        focus: 'Oblique Dynamic Control',
+        description: 'From forearm plank, rotate hips to tap floor on alternate sides.'
+      },
+      {
+        name: 'Side Plank Rotational Threading',
+        repsSets: '3 sets x 10 reps each side',
+        focus: 'Lateral Shoulder & Oblique Stability',
+        description: 'Hold side plank, thread top arm under chest, and rotate back to vertical.'
+      }
+    ]
+  },
+  {
+    id: 'w14',
+    title: 'Shoulder & Tricep Sculpt',
+    duration: '30 min',
+    durationCategory: '15-30 min',
+    difficulty: 'Intermediate',
+    category: 'Upper Body',
+    calories: 320,
+    equipment: 'Dumbbells',
+    image: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Seated Arnold Press',
+        repsSets: '4 sets x 10 reps',
+        focus: 'Three-Dimensional Deltoids',
+        description: 'Rotate palms outward as you press dumbbells overhead, returning with palms facing chest.'
+      },
+      {
+        name: 'Dumbbell Lateral Raises (Lateral focus)',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Shoulder Cap Width',
+        description: 'Raise dumbbells to sides, keeping pinky fingers slightly higher than thumbs.'
+      },
+      {
+        name: 'Dumbbell Front Raises',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Anterior Deltoid Thickness',
+        description: 'Raise dumbbells straight forward to shoulder height, controlling descent speed.'
+      },
+      {
+        name: 'Dumbbell Tricep Kickbacks',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Tricep Medial & Lateral Heads',
+        description: 'Hinge forward, pin elbows to ribs, and extend forearms back, squeezing tricep.'
+      },
+      {
+        name: 'Strict Diamond Push-ups',
+        repsSets: '3 sets x 10 reps',
+        focus: 'Tricep Lockout Force & Inner Chest',
+        description: 'Place hands together in diamond pattern under chest and push body weight.'
+      }
+    ]
+  },
+  {
+    id: 'w15',
+    title: 'Back & Bicep Hypertrophy',
+    duration: '35 min',
+    durationCategory: '30-45 min',
+    difficulty: 'Advanced',
+    category: 'Upper Body',
+    calories: 360,
+    equipment: 'Dumbbells',
+    image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Dumbbell Incline Chest-Supported Row',
+        repsSets: '4 sets x 10 reps',
+        focus: 'Lat Width & Lower Traps',
+        description: 'Lie face-down on incline bench, pull elbows back, squeezing lats and lower traps.'
+      },
+      {
+        name: 'Standing Dumbbell Hammer Curls',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Brachialis & Forearm Thickness',
+        description: 'Perform curls keeping palms facing each other to target brachioradialis.'
+      },
+      {
+        name: 'Seated Dumbbell W-Curls',
+        repsSets: '3 sets x 12 reps',
+        focus: 'Biceps Short Head Peak',
+        description: 'Curl dumbbells outward at 45-degree angle, forcing short inner biceps head activation.'
+      },
+      {
+        name: 'Dumbbell Reverse Flyes',
+        repsSets: '3 sets x 15 reps',
+        focus: 'Posterior Deltoid Isolation',
+        description: 'Hinge forward at hips and raise weights out to sides to target back of shoulder.'
+      },
+      {
+        name: 'Single-Arm Dumbbell Row',
+        repsSets: '4 sets x 8 reps per arm',
+        focus: 'Unilateral Lat Load',
+        description: 'Row dumbbell towards hip while bracing opposite hand on bench for back support.'
+      }
+    ]
+  },
+  {
+    id: 'w16',
+    title: 'Glute & Hamstring Developer',
+    duration: '35 min',
+    durationCategory: '30-45 min',
+    difficulty: 'Intermediate',
+    category: 'Lower Body',
+    calories: 390,
+    equipment: 'Dumbbells',
+    image: 'https://images.unsplash.com/photo-1434608519344-49d77a699e1d?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Dumbbell Hip Thrusts on Bench',
+        repsSets: '4 sets x 12 reps',
+        focus: 'Gluteus Maximus Hypertrophy',
+        description: 'Place upper back on bench, load dumbbell on hips, and drive pelvis to sky.'
+      },
+      {
+        name: 'Dumbbell Romanian Deadlifts',
+        repsSets: '4 sets x 10 reps',
+        focus: 'Hamstring eccentric loading',
+        description: 'Hinge hips back slowly, stretching hamstrings, before pulling back up to standing.'
+      },
+      {
+        name: 'Single-Leg Glute Bridges',
+        repsSets: '3 sets x 12 reps per leg',
+        focus: 'Unilateral Hip Extension Stability',
+        description: 'Lying flat, lift one leg to sky and push floor away with other foot, squeezing glute.'
+      },
+      {
+        name: 'Dumbbell Sumo Squats',
+        repsSets: '4 sets x 12 reps',
+        focus: 'Inner Thigh Adductors & Glutes',
+        description: 'Stand with wide stance, toes pointed out, and squat holding dumbbell down.'
+      },
+      {
+        name: 'Dumbbell Walking Lunges',
+        repsSets: '3 sets x 20 steps',
+        focus: 'Lower Body Coordination & Balance',
+        description: 'Walk forward lunging alternately, keeping front knee behind toe line.'
+      }
+    ]
+  },
+  {
+    id: 'w17',
+    title: 'Quad & Calf Focus',
+    duration: '30 min',
+    durationCategory: '15-30 min',
+    difficulty: 'Advanced',
+    category: 'Lower Body',
+    calories: 360,
+    equipment: 'Dumbbells',
+    image: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80',
+    exercises: [
+      {
+        name: 'Dumbbell Goblet Squats',
+        repsSets: '4 sets x 10 reps',
+        focus: 'Quadriceps Hypertrophy',
+        description: 'Squat deep holding dumbbell at chest, maintaining upright torso to load quads.'
+      },
+      {
+        name: 'Dumbbell Step-Ups on Bench',
+        repsSets: '3 sets x 10 reps per leg',
+        focus: 'Unilateral Knee Extension Power',
+        description: 'Step onto a tall bench with single leg, pushing through heel to stand fully.'
+      },
+      {
+        name: 'Bulgarian Split Squats',
+        repsSets: '3 sets x 8 reps per leg',
+        focus: 'Quad Tear-Drop Vastus Medialis',
+        description: 'Elevate rear foot on bench and drop back knee, loading front quad aggressively.'
+      },
+      {
+        name: 'Dumbbell Standing Calf Raises',
+        repsSets: '4 sets x 15 reps',
+        focus: 'Calf Soleus & Gastrocnemius',
+        description: 'Hold dumbbells at sides and raise heels off floor, squeeze calves at peak.'
+      },
+      {
+        name: 'Static Wall Sit Hold',
+        repsSets: '3 sets x 45 seconds',
+        focus: 'Quad Isometric Endurance',
+        description: 'Hold sitting posture against wall with thighs parallel to floor, bracing core.'
+      }
+    ]
   }
 ];
 
