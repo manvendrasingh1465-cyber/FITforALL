@@ -1,0 +1,6 @@
+{
+  "name": "FitForAll",
+  "description": "Personalized fitness and adaptive workout guidance platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
