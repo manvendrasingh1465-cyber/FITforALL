@@ -2,6 +2,9 @@ export type ScreenName =
   | 'FitForAll | Home'
   | 'FitForAll | Personalization Quiz'
   | 'FitForAll | Explore Workouts'
+  | 'FitForAll | Explore Exercises'
+  | 'FitForAll | Nutrition'
+  | 'FitForAll | Profile'
   | 'FitForAll | Dashboard';
 
 export type TransitionType = 'none' | 'push' | 'push_back' | 'slide_up' | 'slide_down';
@@ -28,11 +31,20 @@ export interface WorkoutItem {
   exercises?: Exercise[];
 }
 
+export interface SetInfo {
+  setNumber: number;
+  reps?: string | number;
+  weight?: string | number;
+  time?: string | number; // duration-based sets
+}
+
 export interface Exercise {
   name: string;
   repsSets: string;
   focus: string;
   description: string;
+  category?: string; // Strength, Mobility, Core, etc.
+  sets?: SetInfo[]; // set-wise configuration
 }
 
 export interface SportItem {
@@ -45,4 +57,33 @@ export interface SportItem {
   focusAreas: string[];
   exercises: Exercise[];
 }
+
+export interface MealItem {
+  id: string;
+  name: string;
+  mealType: 'Breakfast' | 'Lunch' | 'Dinner' | 'Snacks';
+  calories: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+}
+
+export interface UserProfile {
+  name: string;
+  age: string;
+  weight: string;
+  targetWeight: string;
+  fitnessLevel: string;
+  primaryGoal: string;
+}
+
+export interface WorkoutSession {
+  id: string;
+  workoutName: string;
+  duration: number;
+  caloriesBurned: number;
+  date: string;
+}
+
+
 

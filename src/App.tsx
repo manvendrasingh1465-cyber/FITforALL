@@ -5,6 +5,8 @@ import { HomeScreen } from './components/HomeScreen';
 import { QuizScreen } from './components/QuizScreen';
 import { ExploreWorkoutsScreen } from './components/ExploreWorkoutsScreen';
 import { DashboardScreen } from './components/DashboardScreen';
+import { NutritionScreen } from './components/NutritionScreen';
+import { ProfileScreen } from './components/ProfileScreen';
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenName>('FitForAll | Home');
@@ -78,11 +80,20 @@ export default function App() {
           {currentScreen === 'FitForAll | Personalization Quiz' && (
             <QuizScreen onNavigate={handleNavigate} />
           )}
-          {currentScreen === 'FitForAll | Explore Workouts' && (
-            <ExploreWorkoutsScreen onNavigate={handleNavigate} />
+          {(currentScreen === 'FitForAll | Explore Workouts' || currentScreen === 'FitForAll | Explore Exercises') && (
+            <ExploreWorkoutsScreen 
+              onNavigate={handleNavigate} 
+              initialTab={currentScreen === 'FitForAll | Explore Exercises' ? 'exercises' : 'workouts'} 
+            />
           )}
           {currentScreen === 'FitForAll | Dashboard' && (
             <DashboardScreen onNavigate={handleNavigate} />
+          )}
+          {currentScreen === 'FitForAll | Nutrition' && (
+            <NutritionScreen onNavigate={handleNavigate} />
+          )}
+          {currentScreen === 'FitForAll | Profile' && (
+            <ProfileScreen onNavigate={handleNavigate} />
           )}
         </motion.div>
       </AnimatePresence>

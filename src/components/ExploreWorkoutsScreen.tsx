@@ -1,25 +1,29 @@
-import React, { useState } from 'react';
-import { 
-  Dumbbell, 
-  ListOrdered, 
-  Apple, 
-  TrendingUp, 
-  BookOpen, 
-  Users, 
-  Search, 
-  Clock, 
-  Flame, 
-  Sparkles, 
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Dumbbell,
+  ListOrdered,
+  Apple,
+  TrendingUp,
+  BookOpen,
+  Users,
+  Search,
+  Clock,
+  Flame,
+  Sparkles,
   Home as HomeIcon,
   Check,
   ArrowRight,
   X,
-  Award
+  Award,
+  Plus,
+  Trash2,
+  Save
 } from 'lucide-react';
-import { ScreenName, TransitionType, WorkoutItem, SportItem, Exercise } from '../types';
+import { ScreenName, TransitionType, WorkoutItem, SportItem, Exercise, SetInfo } from '../types';
 
 interface ExploreWorkoutsScreenProps {
   onNavigate: (screen: ScreenName, transition: TransitionType) => void;
+  initialTab?: 'workouts' | 'exercises';
 }
 
 const sampleWorkouts: WorkoutItem[] = [
@@ -1311,8 +1315,157 @@ const sportsRoutines: SportItem[] = [
   }
 ];
 
-export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ onNavigate }) => {
+export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ onNavigate, initialTab = 'workouts' }) => {
+  const [activeTab, setActiveTab] = useState<'workouts' | 'exercises'>(initialTab);
+
+  const [profileName, setProfileName] = useState(() => {
+    const saved = localStorage.getItem('fitforall_profile');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.name) return parsed.name;
+      } catch (e) {}
+    }
+    return 'MANVENDRA';
+  });
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+    const saved = localStorage.getItem('fitforall_profile');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.name) setProfileName(parsed.name);
+      } catch (e) {}
+    }
+  }, [initialTab]);
+
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedExerciseCategory, setSelectedExerciseCategory] = useState<string>('All');
+  
+  // Custom Exercises state with localStorage persistence
+  const [customExercises, setCustomExercises] = useState<Exercise[]>(() => {
+    const saved = localStorage.getItem('fitforall_custom_exercises');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('fitforall_custom_exercises', JSON.stringify(customExercises));
+  }, [customExercises]);
+
+  // Modal Form State
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newCategory, setNewCategory] = useState<'Strength' | 'Mobility' | 'Core'>('Strength');
+  const [newFocus, setNewFocus] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+  const [newSets, setNewSets] = useState<SetInfo[]>([{ setNumber: 1, reps: '', weight: '', time: '' }]);
+
+  const handleAddSetInput = () => {
+    setNewSets([...newSets, { setNumber: newSets.length + 1, reps: '', weight: '', time: '' }]);
+  };
+
+  const handleRemoveSetInput = (index: number) => {
+    const updated = newSets.filter((_, i) => i !== index).map((s, idx) => ({ ...s, setNumber: idx + 1 }));
+    setNewSets(updated);
+  };
+
+  const handleSetChange = (index: number, field: keyof SetInfo, value: string) => {
+    const updated = newSets.map((s, i) => i === index ? { ...s, [field]: value } : s);
+    setNewSets(updated);
+  };
+
+  const handleSaveExercise = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newName.trim()) return;
+
+    const newExercise: Exercise = {
+      name: newName.trim(),
+      repsSets: `${newSets.length} sets`,
+      focus: newFocus.trim() || 'General Practice',
+      description: newDescription.trim() || 'Custom logged movement blueprint.',
+      category: newCategory,
+      sets: newSets.filter(s => s.reps !== '' || s.weight !== '' || s.time !== '')
+    };
+
+    setCustomExercises([...customExercises, newExercise]);
+
+    // Reset Form
+    setNewName('');
+    setNewCategory('Strength');
+    setNewFocus('');
+    setNewDescription('');
+    setNewSets([{ setNumber: 1, reps: '', weight: '', time: '' }]);
+    setShowAddModal(false);
+  };
+
+  const handleDeleteExercise = (name: string) => {
+    setCustomExercises(customExercises.filter(ex => ex.name !== name));
+  };
+
+  // Extract all predefined exercises from sampleWorkouts & sportsRoutines
+  const getPredefinedExercises = (): Exercise[] => {
+    const list: Exercise[] = [];
+    const seen = new Set<string>();
+
+    const processExercise = (ex: Exercise, cat: string) => {
+      const cleanName = ex.name.trim();
+      if (!seen.has(cleanName.toLowerCase())) {
+        seen.add(cleanName.toLowerCase());
+        list.push({
+          ...ex,
+          category: cat
+        });
+      }
+    };
+
+    // Helper to map category/muscle group to exercise category
+    const mapCategory = (workoutCat: string, workoutTitle: string): string => {
+      const title = workoutTitle.toLowerCase();
+      const cat = workoutCat.toLowerCase();
+      if (title.includes('mobility') || title.includes('stretching') || title.includes('yoga') || cat.includes('mobility')) {
+        return 'Mobility';
+      }
+      if (title.includes('core') || title.includes('ab') || cat.includes('core')) {
+        return 'Core';
+      }
+      if (title.includes('hiit') || title.includes('cardio') || title.includes('plyo') || cat.includes('cardio')) {
+        return 'HIIT';
+      }
+      return 'Strength'; // Default fallback
+    };
+
+    sampleWorkouts.forEach(w => {
+      const cat = mapCategory(w.category, w.title);
+      w.exercises?.forEach(ex => processExercise(ex, cat));
+    });
+
+    sportsRoutines.forEach(w => {
+      const cat = mapCategory(w.focusAreas.join(' '), w.name);
+      w.exercises?.forEach(ex => processExercise(ex, cat));
+    });
+
+    return list;
+  };
+
+  const predefinedExercises = useMemo(() => getPredefinedExercises(), []);
+  const allExercises = useMemo(() => [...customExercises, ...predefinedExercises], [customExercises, predefinedExercises]);
+
+  const filteredExercises = useMemo(() => {
+    return allExercises.filter(ex => {
+      const query = searchQuery.toLowerCase();
+      if (query && 
+          !ex.name.toLowerCase().includes(query) && 
+          !ex.focus.toLowerCase().includes(query) && 
+          !ex.description.toLowerCase().includes(query)) {
+        return false;
+      }
+      if (selectedExerciseCategory !== 'All' && ex.category !== selectedExerciseCategory) {
+        return false;
+      }
+      return true;
+    });
+  }, [allExercises, searchQuery, selectedExerciseCategory]);
   const [selectedCategory, setSelectedCategory] = useState('All Programs');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string[]>(['Intermediate']);
   const [selectedDuration, setSelectedDuration] = useState('15-30 min');
@@ -1396,7 +1549,7 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
       <aside className="hidden lg:flex flex-col w-64 border-r border-slate-800 bg-slate-900 p-6 justify-between shrink-0 fixed top-0 bottom-0 left-0 z-20">
         <div className="space-y-8">
           {/* Logo */}
-          <div 
+          <div
             onClick={() => onNavigate('FitForAll | Home', 'push_back')}
             className="text-2xl font-bold tracking-tight text-teal-400 cursor-pointer"
           >
@@ -1430,7 +1583,7 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
               href="#nutrition"
               onClick={(e) => {
                 e.preventDefault();
-                onNavigate('FitForAll | Dashboard', 'none');
+                onNavigate('FitForAll | Nutrition', 'none');
               }}
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 font-medium text-sm transition-colors cursor-pointer"
             >
@@ -1474,15 +1627,18 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
         </div>
 
         {/* Bottom Profile info */}
-        <div className="pt-4 border-t border-slate-800 flex items-center gap-3">
+        <div 
+          onClick={() => onNavigate('FitForAll | Profile', 'none')}
+          className="pt-4 border-t border-slate-800 flex items-center gap-3 cursor-pointer hover:bg-slate-800/50 p-2.5 rounded-xl border border-transparent hover:border-slate-800 transition-all"
+        >
           <img
             src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80"
-            alt="User avatar"
+            alt={`${profileName} avatar`}
             referrerPolicy="no-referrer"
             className="w-10 h-10 rounded-full object-cover border border-slate-700"
           />
           <div>
-            <h4 className="text-sm font-bold text-slate-100 leading-tight">User Profile</h4>
+            <h4 className="text-sm font-bold text-slate-100 leading-tight truncate max-w-[120px]">{profileName}</h4>
             <p className="text-xs text-slate-400">Pro Member</p>
           </div>
         </div>
@@ -1493,7 +1649,7 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
         {/* Top Header Bar */}
         <header className="w-full bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between gap-4 sticky top-0 z-10">
           {/* Mobile Logo with required class and handler */}
-          <div 
+          <div
             onClick={() => onNavigate('FitForAll | Home', 'push_back')}
             className="lg:hidden text-xl font-bold text-teal-400 cursor-pointer shrink-0"
           >
@@ -1531,6 +1687,8 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
 
         {/* Page Body */}
         <main className="flex-1 p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-8">
+          {activeTab === 'workouts' ? (
+            <>
           {/* Page Titles */}
           <div className="space-y-1.5">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
@@ -1549,11 +1707,10 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                    isActive 
-                      ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-900/20' 
+                  className={`px-5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${isActive
+                      ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-900/20'
                       : 'bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
-                  }`}
+                    }`}
                 >
                   {cat}
                 </button>
@@ -1568,7 +1725,7 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
               {/* Header */}
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-100">Filters</h3>
-                <button 
+                <button
                   onClick={handleResetFilters}
                   className="text-xs font-semibold text-slate-400 hover:text-teal-400 cursor-pointer transition-colors"
                 >
@@ -1591,14 +1748,13 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                   {['Beginner', 'Intermediate', 'Advanced'].map((diff) => {
                     const isChecked = selectedDifficulty.includes(diff);
                     return (
-                      <label 
-                        key={diff} 
+                      <label
+                        key={diff}
                         onClick={() => toggleDifficulty(diff)}
                         className="flex items-center gap-3 text-sm font-medium text-slate-300 hover:text-white cursor-pointer select-none"
                       >
-                        <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
-                          isChecked ? 'bg-teal-400 border-teal-400 text-slate-950' : 'border-slate-700 bg-slate-800'
-                        }`}>
+                        <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${isChecked ? 'bg-teal-400 border-teal-400 text-slate-950' : 'border-slate-700 bg-slate-800'
+                          }`}>
                           {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                         </div>
                         <span>{diff}</span>
@@ -1620,11 +1776,10 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                       <button
                         key={dur}
                         onClick={() => setSelectedDuration(dur)}
-                        className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-center cursor-pointer ${
-                          isActive 
-                            ? 'bg-teal-500/20 border-teal-500 text-teal-300 font-bold' 
+                        className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all text-center cursor-pointer ${isActive
+                            ? 'bg-teal-500/20 border-teal-500 text-teal-300 font-bold'
                             : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700/80 hover:text-white'
-                        }`}
+                          }`}
                       >
                         {dur}
                       </button>
@@ -1642,14 +1797,13 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                   {['None (Bodyweight)', 'Dumbbells', 'Kettlebells', 'Resistance Bands'].map((eq) => {
                     const isChecked = selectedEquipment.includes(eq);
                     return (
-                      <label 
-                        key={eq} 
+                      <label
+                        key={eq}
                         onClick={() => toggleEquipment(eq)}
                         className="flex items-center gap-3 text-sm font-medium text-slate-300 hover:text-white cursor-pointer select-none"
                       >
-                        <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
-                          isChecked ? 'bg-teal-400 border-teal-400 text-slate-950' : 'border-slate-700 bg-slate-800'
-                        }`}>
+                        <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${isChecked ? 'bg-teal-400 border-teal-400 text-slate-950' : 'border-slate-700 bg-slate-800'
+                          }`}>
                           {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
                         </div>
                         <span>{eq}</span>
@@ -1665,15 +1819,15 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
               {selectedCategory === 'Sports Conditioning' ? (
                 filteredSports.length > 0 ? (
                   filteredSports.map((sport) => (
-                    <div 
+                    <div
                       key={sport.id}
                       onClick={() => setSelectedSportDetail(sport)}
                       className="bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-lg hover:border-teal-500/40 hover:shadow-[0_0_20px_rgba(45,212,191,0.15)] transition-all cursor-pointer group flex flex-col"
                     >
                       {/* Image Container with Badges */}
                       <div className="relative h-48 w-full overflow-hidden bg-slate-800">
-                        <img 
-                          src={sport.image} 
+                        <img
+                          src={sport.image}
                           alt={sport.name}
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-95 group-hover:opacity-100"
@@ -1737,15 +1891,15 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                 )
               ) : filteredWorkouts.length > 0 ? (
                 filteredWorkouts.map((workout) => (
-                  <div 
+                  <div
                     key={workout.id}
                     onClick={() => handleSelectWorkout(workout)}
                     className="bg-slate-900 rounded-2xl overflow-hidden border border-slate-800 shadow-lg hover:border-teal-500/40 hover:shadow-[0_0_20px_rgba(45,212,191,0.15)] transition-all cursor-pointer group flex flex-col"
                   >
                     {/* Image Container with Badges */}
                     <div className="relative h-48 w-full overflow-hidden bg-slate-800">
-                      <img 
-                        src={workout.image} 
+                      <img
+                        src={workout.image}
                         alt={workout.title}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
@@ -1772,11 +1926,10 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                       <div className="space-y-2.5">
                         {/* Difficulty & Category Pills */}
                         <div className="flex items-center gap-2">
-                          <span className={`text-xs font-bold px-2.5 py-0.5 rounded-md border ${
-                            workout.difficulty === 'Intermediate' 
-                              ? 'bg-teal-500/20 text-teal-300 border-teal-500/30' 
+                          <span className={`text-xs font-bold px-2.5 py-0.5 rounded-md border ${workout.difficulty === 'Intermediate'
+                              ? 'bg-teal-500/20 text-teal-300 border-teal-500/30'
                               : 'bg-slate-800 text-slate-300 border-slate-700'
-                          }`}>
+                            }`}>
                             {workout.difficulty}
                           </span>
                           <span className="text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700/80 px-2.5 py-0.5 rounded-md">
@@ -1813,7 +1966,7 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                     <h3 className="text-lg font-bold text-slate-300">No routines match your filters</h3>
                     <p className="text-slate-500 text-sm max-w-sm mt-1">Try relaxing your search terms or resetting difficulty and duration filters.</p>
                   </div>
-                  <button 
+                  <button
                     onClick={handleResetFilters}
                     className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all cursor-pointer shadow-md"
                   >
@@ -1823,6 +1976,155 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
               )}
             </div>
           </div>
+          </>
+          ) : (
+            <>
+              {/* Page Title & Button Row */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight">
+                    Explore Exercises
+                  </h1>
+                  <p className="text-slate-400 text-sm sm:text-base font-normal">
+                    Browse all exercises and log your custom set-wise configurations.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowAddModal(true)}
+                  className="bg-teal-500 text-slate-950 font-bold text-sm px-5 py-3 rounded-xl hover:bg-teal-400 active:scale-95 transition-all shadow-[0_0_15px_rgba(45,212,191,0.25)] flex items-center justify-center gap-2 cursor-pointer self-start sm:self-center shrink-0"
+                >
+                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <span>Add Custom Exercise</span>
+                </button>
+              </div>
+
+              {/* Category Pills Row for Exercises */}
+              <div className="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-none">
+                {['All', 'Strength', 'Mobility', 'Core', 'HIIT'].map((cat) => {
+                  const isActive = selectedExerciseCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedExerciseCategory(cat)}
+                      className={`px-5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                        isActive 
+                          ? 'bg-teal-500 text-slate-950 font-bold shadow-md shadow-teal-900/20' 
+                          : 'bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Exercises Grid */}
+              {filteredExercises.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredExercises.map((ex) => {
+                    const isCustom = customExercises.some(ce => ce.name === ex.name);
+                    const categoryColors: Record<string, string> = {
+                      Strength: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+                      Mobility: 'bg-sky-500/10 border-sky-500/30 text-sky-400',
+                      Core: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-400',
+                      HIIT: 'bg-rose-500/10 border-rose-500/30 text-rose-400',
+                    };
+                    const colorClass = categoryColors[ex.category || ''] || 'bg-slate-800 border-slate-700 text-slate-300';
+
+                    return (
+                      <div 
+                        key={ex.name}
+                        className="bg-slate-900 rounded-2xl p-5 border border-slate-800 shadow-lg hover:border-teal-500/40 hover:shadow-[0_0_20px_rgba(45,212,191,0.15)] transition-all flex flex-col justify-between space-y-4 group relative"
+                      >
+                        {isCustom && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteExercise(ex.name);
+                            }}
+                            className="absolute top-4 right-4 text-slate-500 hover:text-rose-450 transition-colors p-1 cursor-pointer"
+                            title="Delete Custom Exercise"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+
+                        <div className="space-y-3">
+                          {/* Badges */}
+                          <div className="flex flex-wrap items-center gap-2 pr-6">
+                            <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase ${colorClass}`}>
+                              {ex.category || 'General'}
+                            </span>
+                            {isCustom && (
+                              <span className="text-[10px] font-bold bg-amber-500/10 border border-amber-500/30 text-amber-400 px-2.5 py-0.5 rounded-full uppercase">
+                                Custom
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Exercise Title */}
+                          <h3 className="text-base font-extrabold text-slate-100 group-hover:text-teal-400 transition-colors mt-2">
+                            {ex.name}
+                          </h3>
+
+                          {/* Focus Area */}
+                          <div className="text-[10px] text-teal-400 font-extrabold uppercase tracking-wider">
+                            Focus: {ex.focus}
+                          </div>
+
+                          {/* Description */}
+                          <p className="text-slate-400 text-xs leading-relaxed line-clamp-3">
+                            {ex.description}
+                          </p>
+                        </div>
+
+                        {/* Set-Wise Routine or repsSets */}
+                        <div className="pt-4 border-t border-slate-800 space-y-2">
+                          {ex.sets && ex.sets.length > 0 ? (
+                            <div className="space-y-1.5">
+                              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Set-Wise Routine</span>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                {ex.sets.map((set) => (
+                                  <div 
+                                    key={set.setNumber} 
+                                    className="text-xs bg-slate-950/60 border border-slate-800/80 px-2.5 py-1.5 rounded-lg flex justify-between items-center text-slate-300 font-medium"
+                                  >
+                                    <span className="text-slate-500 font-bold">Set {set.setNumber}</span>
+                                    <span>
+                                      {set.reps !== undefined && set.reps !== '' && `${set.reps} reps`}
+                                      {set.weight !== undefined && set.weight !== '' && ` @ ${set.weight} lbs`}
+                                      {set.time !== undefined && set.time !== '' && ` (${set.time}s)`}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Reps & Sets:</span>
+                              <span className="text-xs font-semibold bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 px-2.5 py-0.5 rounded-full">
+                                {ex.repsSets}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="py-16 flex flex-col items-center justify-center text-center space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-slate-800/50 flex items-center justify-center text-slate-500">
+                    <Search className="w-8 h-8" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-300">No exercises match your filters</h3>
+                    <p className="text-slate-500 text-sm max-w-sm mt-1">Try changing the category or searching for a different keyword.</p>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </main>
       </div>
 
@@ -1844,12 +2146,28 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
           href="#workouts"
           onClick={(e) => {
             e.preventDefault();
-            onNavigate('FitForAll | Explore Workouts', 'none');
+            setActiveTab('workouts');
           }}
-          className="flex flex-col items-center gap-1 text-xs font-bold text-teal-400 cursor-pointer"
+          className={`flex flex-col items-center gap-1 text-xs font-medium cursor-pointer ${
+            activeTab === 'workouts' ? 'text-teal-400 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
         >
-          <Dumbbell className="w-5 h-5 text-teal-400" />
+          <Dumbbell className="w-5 h-5" />
           <span>Workouts</span>
+        </a>
+
+        <a
+          href="#exercises"
+          onClick={(e) => {
+            e.preventDefault();
+            setActiveTab('exercises');
+          }}
+          className={`flex flex-col items-center gap-1 text-xs font-medium cursor-pointer ${
+            activeTab === 'exercises' ? 'text-teal-400 font-bold' : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <ListOrdered className="w-5 h-5" />
+          <span>Exercises</span>
         </a>
 
         <a
@@ -1869,24 +2187,24 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
       {selectedSportDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
           {/* Backdrop with blur */}
-          <div 
+          <div
             className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity"
             onClick={() => setSelectedSportDetail(null)}
           />
-          
+
           {/* Modal Content */}
           <div className="relative w-full max-w-2xl bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-lg flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="relative h-44 w-full bg-slate-950 overflow-hidden shrink-0">
-              <img 
-                src={selectedSportDetail.image} 
+              <img
+                src={selectedSportDetail.image}
                 alt={selectedSportDetail.name}
                 className="w-full h-full object-cover opacity-60"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent" />
-              
+
               {/* Close Button */}
-              <button 
+              <button
                 onClick={() => setSelectedSportDetail(null)}
                 className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-950/80 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-all cursor-pointer"
               >
@@ -1936,7 +2254,7 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
 
                 <div className="space-y-3">
                   {selectedSportDetail.exercises.map((ex, index) => (
-                    <div 
+                    <div
                       key={ex.name}
                       className="bg-slate-950/40 border border-slate-800/80 rounded-xl p-4 space-y-2 hover:border-slate-800 transition-all"
                     >
@@ -1951,7 +2269,7 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                           {ex.repsSets}
                         </span>
                       </div>
-                      
+
                       <p className="text-xs text-slate-400 leading-relaxed pl-7">
                         {ex.description}
                       </p>
@@ -1983,6 +2301,182 @@ export const ExploreWorkoutsScreen: React.FC<ExploreWorkoutsScreenProps> = ({ on
                 Start Custom Routine
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Glassmorphic Add Custom Exercise Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          {/* Backdrop with blur */}
+          <div 
+            className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity"
+            onClick={() => setShowAddModal(false)}
+          />
+          
+          {/* Modal Content */}
+          <div className="relative w-full max-w-xl bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-lg flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
+            {/* Modal Header */}
+            <div className="p-6 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-950/50">
+              <div className="flex items-center gap-2">
+                <Plus className="w-5 h-5 text-teal-400" />
+                <h2 className="text-xl font-bold text-slate-100">Add Custom Exercise</h2>
+              </div>
+              <button 
+                onClick={() => setShowAddModal(false)}
+                className="w-9 h-9 rounded-full bg-slate-950/80 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-all cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Form Body */}
+            <form onSubmit={handleSaveExercise} className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
+              {/* Exercise Name */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Exercise Name</label>
+                <input 
+                  type="text"
+                  required
+                  placeholder="e.g. Incline Dumbbell Hammer Press"
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-400 transition-colors"
+                />
+              </div>
+
+              {/* Category & Focus Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Category</label>
+                  <select
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value as any)}
+                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 focus:outline-none focus:border-teal-400 transition-colors"
+                  >
+                    <option value="Strength">Strength</option>
+                    <option value="Mobility">Mobility</option>
+                    <option value="Core">Core</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Focus Area</label>
+                  <input 
+                    type="text"
+                    placeholder="e.g. Chest & Shoulders"
+                    value={newFocus}
+                    onChange={(e) => setNewFocus(e.target.value)}
+                    className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-400 transition-colors"
+                  />
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Description</label>
+                <textarea 
+                  rows={2}
+                  placeholder="Explain how to perform this exercise, form tips, and key coaching cues."
+                  value={newDescription}
+                  onChange={(e) => setNewDescription(e.target.value)}
+                  className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-400 transition-colors resize-none"
+                />
+              </div>
+
+              {/* Set-wise Configuration */}
+              <div className="space-y-3 pt-2">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Set-Wise Routine</span>
+                  <button
+                    type="button"
+                    onClick={handleAddSetInput}
+                    className="flex items-center gap-1.5 text-xs text-teal-400 hover:text-teal-300 font-bold transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Set</span>
+                  </button>
+                </div>
+
+                <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1 custom-scrollbar">
+                  {newSets.map((set, idx) => (
+                    <div 
+                      key={idx}
+                      className="bg-slate-950/40 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 flex items-center justify-center text-2xs font-extrabold">
+                          {idx + 1}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 flex-1">
+                        <div>
+                          <input 
+                            type="number"
+                            min="0"
+                            placeholder="Reps"
+                            value={set.reps}
+                            onChange={(e) => handleSetChange(idx, 'reps', e.target.value)}
+                            className="w-full text-center px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-400"
+                            title="Reps"
+                          />
+                        </div>
+                        <div>
+                          <input 
+                            type="number"
+                            min="0"
+                            placeholder="Weight (lbs)"
+                            value={set.weight}
+                            onChange={(e) => handleSetChange(idx, 'weight', e.target.value)}
+                            className="w-full text-center px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-400"
+                            title="Weight (lbs)"
+                          />
+                        </div>
+                        <div>
+                          <input 
+                            type="number"
+                            min="0"
+                            placeholder="Secs"
+                            value={set.time}
+                            onChange={(e) => handleSetChange(idx, 'time', e.target.value)}
+                            className="w-full text-center px-2 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-teal-400"
+                            title="Duration (seconds)"
+                          />
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={newSets.length <= 1}
+                        onClick={() => handleRemoveSetInput(idx)}
+                        className="text-slate-600 hover:text-rose-450 disabled:opacity-30 disabled:hover:text-slate-600 transition-colors p-1 cursor-pointer"
+                        title="Delete Set"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="pt-4 border-t border-slate-800 flex justify-end gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-5 py-2.5 rounded-xl border border-slate-800 text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-xl bg-teal-500 text-slate-950 text-xs font-extrabold hover:bg-teal-400 active:scale-95 shadow-[0_0_15px_rgba(45,212,191,0.25)] transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Save Exercise</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

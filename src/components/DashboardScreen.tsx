@@ -1,20 +1,20 @@
-import React, { useState } from 'react';
-import { 
-  Home as HomeIcon, 
-  Dumbbell, 
-  ListOrdered, 
-  Apple, 
-  TrendingUp, 
-  BookOpen, 
-  Users, 
-  Bell, 
-  Footprints, 
-  Droplet, 
-  Moon, 
-  Flame, 
-  Play, 
-  Clock, 
-  Sparkles, 
+import React, { useState, useEffect } from 'react';
+import {
+  Home as HomeIcon,
+  Dumbbell,
+  ListOrdered,
+  Apple,
+  TrendingUp,
+  BookOpen,
+  Users,
+  Bell,
+  Footprints,
+  Droplet,
+  Moon,
+  Flame,
+  Play,
+  Clock,
+  Sparkles,
   ArrowRight,
   CheckCircle2
 } from 'lucide-react';
@@ -25,6 +25,28 @@ interface DashboardScreenProps {
 }
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) => {
+  const [profileName, setProfileName] = useState(() => {
+    const saved = localStorage.getItem('fitforall_profile');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.name) return parsed.name;
+      } catch (e) {}
+    }
+    return 'MANVENDRA';
+  });
+
+  useEffect(() => {
+    const saved = localStorage.getItem('fitforall_profile');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.name) setProfileName(parsed.name);
+      } catch (e) {}
+    }
+  }, []);
+
+  const [activeTab, setActiveTab] = useState('overview');
   const [workoutStarted, setWorkoutStarted] = useState(false);
 
   return (
@@ -33,7 +55,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
       <aside className="hidden lg:flex flex-col w-64 border-r border-slate-800 bg-slate-900 p-6 justify-between shrink-0 fixed top-0 bottom-0 left-0 z-20">
         <div className="space-y-8">
           {/* Logo matching exact xpath //h1[text()='FitForAll'] */}
-          <h1 
+          <h1
             onClick={() => onNavigate('FitForAll | Home', 'push_back')}
             className="text-2xl font-bold tracking-tight text-teal-400 cursor-pointer"
           >
@@ -81,7 +103,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
             {/* Nutrition */}
             <a
               href="#nutrition"
-              onClick={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('FitForAll | Nutrition', 'none');
+              }}
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 font-medium text-sm transition-colors cursor-pointer"
             >
               <Apple className="w-5 h-5" />
@@ -121,15 +146,18 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
         </div>
 
         {/* Bottom Profile Info */}
-        <div className="pt-4 border-t border-slate-800 flex items-center gap-3">
+        <div 
+          onClick={() => onNavigate('FitForAll | Profile', 'none')}
+          className="pt-4 border-t border-slate-800 flex items-center gap-3 cursor-pointer hover:bg-slate-800/50 p-2.5 rounded-xl border border-transparent hover:border-slate-800 transition-all"
+        >
           <img
             src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80"
-            alt="Manash Avatar"
+            alt={`${profileName} Avatar`}
             referrerPolicy="no-referrer"
             className="w-10 h-10 rounded-full object-cover border border-slate-700"
           />
           <div>
-            <h4 className="text-sm font-bold text-slate-100 leading-tight">Manash</h4>
+            <h4 className="text-sm font-bold text-slate-100 leading-tight truncate max-w-[120px]">{profileName}</h4>
             <p className="text-xs text-slate-400">Pro Member</p>
           </div>
         </div>
@@ -141,7 +169,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
         <header className="w-full px-6 lg:px-10 pt-8 pb-4 flex items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-100 tracking-tight flex items-center gap-2">
-              <span>Good morning, Manash</span>
+              <span>Good morning, {profileName}</span>
               <span className="inline-block animate-bounce">👋</span>
             </h1>
             <p className="text-slate-400 text-sm sm:text-base font-normal">
@@ -149,7 +177,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ onNavigate }) 
             </p>
           </div>
 
-          <button 
+          <button
             title="Notifications"
             className="w-11 h-11 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-white shadow-lg hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
           >

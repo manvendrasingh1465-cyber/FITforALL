@@ -55,7 +55,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate }) => {
             href="#nutrition"
             onClick={(e) => {
               e.preventDefault();
-              onNavigate('FitForAll | Dashboard', 'push');
+              onNavigate('FitForAll | Nutrition', 'push');
             }}
             className="hover:text-teal-400 transition-colors cursor-pointer"
           >
