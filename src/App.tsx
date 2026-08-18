@@ -7,6 +7,8 @@ import { ExploreWorkoutsScreen } from './components/ExploreWorkoutsScreen';
 import { DashboardScreen } from './components/DashboardScreen';
 import { NutritionScreen } from './components/NutritionScreen';
 import { ProfileScreen } from './components/ProfileScreen';
+import { LearnScreen } from './components/LearnScreen';
+import { CommunityScreen } from './components/CommunityScreen';
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<ScreenName>('FitForAll | Home');
@@ -94,6 +96,12 @@ export default function App() {
           )}
           {currentScreen === 'FitForAll | Profile' && (
             <ProfileScreen onNavigate={handleNavigate} />
+          )}
+          {currentScreen === 'FitForAll | Learn' && (
+            <LearnScreen onNavigate={handleNavigate} />
+          )}
+          {currentScreen === 'FitForAll | Community' && (
+            <CommunityScreen onNavigate={handleNavigate} />
           )}
         </motion.div>
       </AnimatePresence>

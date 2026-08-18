@@ -5,6 +5,8 @@ export type ScreenName =
   | 'FitForAll | Explore Exercises'
   | 'FitForAll | Nutrition'
   | 'FitForAll | Profile'
+  | 'FitForAll | Learn'
+  | 'FitForAll | Community'
   | 'FitForAll | Dashboard';
 
 export type TransitionType = 'none' | 'push' | 'push_back' | 'slide_up' | 'slide_down';
@@ -83,6 +85,25 @@ export interface WorkoutSession {
   duration: number;
   caloriesBurned: number;
   date: string;
+}
+
+export interface PostComment {
+  id: string;
+  userName: string;
+  text: string;
+  timestamp: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  userName: string;
+  userAvatar: string;
+  category: 'Motivation' | 'Workout Log' | 'Diet Tip' | 'Question';
+  content: string;
+  likes: number;
+  hasLiked?: boolean;
+  comments: PostComment[];
+  timestamp: string;
 }
 
 

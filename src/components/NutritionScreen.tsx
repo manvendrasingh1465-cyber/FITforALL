@@ -243,7 +243,10 @@ export const NutritionScreen: React.FC<NutritionScreenProps> = ({ onNavigate }) 
             {/* Learn */}
             <a
               href="#learn"
-              onClick={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('FitForAll | Learn', 'none');
+              }}
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 font-medium text-sm transition-colors cursor-pointer"
             >
               <BookOpen className="w-5 h-5" />
@@ -253,7 +256,10 @@ export const NutritionScreen: React.FC<NutritionScreenProps> = ({ onNavigate }) 
             {/* Community */}
             <a
               href="#community"
-              onClick={(e) => e.preventDefault()}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('FitForAll | Community', 'none');
+              }}
               className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/80 font-medium text-sm transition-colors cursor-pointer"
             >
               <Users className="w-5 h-5" />
